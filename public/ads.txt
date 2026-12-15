@@ -1,9 +1,2 @@
-# ads.txt - Google AdSense 승인 후 사용하는 파일입니다.
-#
-# 사용 방법
-#  1. AdSense 승인을 받으면 게시자 ID(pub-로 시작하는 16자리)를 확인합니다.
-#  2. 아래 자리표시자(pub-0000000000000000)를 실제 ID 로 바꾸고 맨 앞의 # 을 지웁니다.
-#  3. 배포 후 https://내도메인/ads.txt 에서 내용이 보이는지 확인합니다.
-#
-# 예시 (그대로 두면 광고 판매자 인증 정보가 없는 상태입니다)
-# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# Google AdSense — SheetFlow (KeepTrackStudio, oyc2214@gmail.com)
+google.com, pub-5313226781714329, DIRECT, f08c47fec0942fa0
