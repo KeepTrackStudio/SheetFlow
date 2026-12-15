@@ -1,9 +1,60 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import type { Locale } from "@/lib/locale";
 import { SITE } from "@/lib/site";
 
-export default function SiteFooter() {
+const TEXT = {
+  ko: {
+    tagline:
+      "PDF 속 표를 엑셀과 CSV로 바꾸는 가장 빠른 방법. 업로드 없이 브라우저 안에서만 변환하고, 거래명세서·견적서·재무자료 정리를 가볍게 만듭니다.",
+    badge: "파일은 서버로 전송되지 않습니다",
+    serviceTitle: "서비스",
+    service: [
+      { href: "/#app", label: "PDF 표 → 엑셀 변환기" },
+      { href: "/#how", label: "사용법 3단계" },
+      { href: "/#guide", label: "활용 가이드" },
+      { href: "/guide", label: "PDF 표 변환 가이드" },
+      { href: "/#faq", label: "자주 묻는 질문" },
+    ],
+    sampleHref: "/samples/trade-statement.pdf",
+    sampleLabel: "샘플 PDF 내려받기",
+    legalTitle: "약관·운영",
+    privacyLabel: "개인정보처리방침",
+    notionLabel: "노션 공식 문서로 보기",
+    termsLabel: "이용약관",
+    legalNote: "",
+    operator: `제작·운영 ${SITE.studio}`,
+    otherLanguage: "English version",
+    otherLanguageHref: "/en",
+  },
+  en: {
+    tagline:
+      "The fastest way to turn the tables inside a PDF into Excel and CSV. Nothing is uploaded, every step runs in your browser, and invoices, quotes and reports stop costing you an evening.",
+    badge: "Your file is never sent to a server",
+    serviceTitle: "Product",
+    service: [
+      { href: "/en#app", label: "PDF table to Excel converter" },
+      { href: "/en#how", label: "How it works" },
+      { href: "/en#guide", label: "Conversion guide" },
+      { href: "/en#faq", label: "FAQ" },
+    ],
+    sampleHref: "/samples/invoice-en.pdf",
+    sampleLabel: "Download a sample invoice (PDF)",
+    legalTitle: "Legal and contact",
+    privacyLabel: "Privacy Policy",
+    notionLabel: "Official policy document",
+    termsLabel: "Terms of Use",
+    legalNote: "Legal documents are published in the Korean version of this site.",
+    operator: `Built and run by ${SITE.studio}`,
+    otherLanguage: "Korean version",
+    otherLanguageHref: "/",
+  },
+} as const;
+
+export default function SiteFooter({ locale = "ko" }: { locale?: Locale }) {
+  const text = TEXT[locale];
+
   return (
     <footer className="border-t border-white/8 bg-ink-950/60">
       <div className="shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
@@ -22,52 +73,29 @@ export default function SiteFooter() {
             </span>
           </div>
           <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-muted-soft">
-            PDF 속 표를 엑셀과 CSV로 바꾸는 가장 빠른 방법. 업로드 없이 브라우저 안에서만
-            변환하고, 거래명세서·견적서·재무자료 정리를 가볍게 만듭니다.
+            {text.tagline}
           </p>
           <p className="mt-4 inline-flex items-center gap-2 rounded-lg border border-brand-emerald/25 bg-brand-emerald/8 px-2.5 py-1.5 text-[12px] font-medium text-brand-emerald-soft">
             <LockIcon />
-            파일은 서버로 전송되지 않습니다
+            {text.badge}
           </p>
         </div>
 
         <div>
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-soft">
-            서비스
+            {text.serviceTitle}
           </h2>
           <ul className="mt-4 space-y-2.5 text-[13.5px] text-muted">
+            {text.service.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="transition hover:text-paper">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
             <li>
-              <a href="/#app" className="transition hover:text-paper">
-                PDF 표 → 엑셀 변환기
-              </a>
-            </li>
-            <li>
-              <a href="/#how" className="transition hover:text-paper">
-                사용법 3단계
-              </a>
-            </li>
-            <li>
-              <a href="/#guide" className="transition hover:text-paper">
-                활용 가이드
-              </a>
-            </li>
-            <li>
-              <Link href="/guide" className="transition hover:text-paper">
-                PDF 표 변환 가이드
-              </Link>
-            </li>
-            <li>
-              <a href="/#faq" className="transition hover:text-paper">
-                자주 묻는 질문
-              </a>
-            </li>
-            <li>
-              <a
-                href="/samples/trade-statement.pdf"
-                download
-                className="transition hover:text-paper"
-              >
-                샘플 PDF 내려받기
+              <a href={text.sampleHref} download className="transition hover:text-paper">
+                {text.sampleLabel}
               </a>
             </li>
           </ul>
@@ -75,12 +103,12 @@ export default function SiteFooter() {
 
         <div>
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-soft">
-            약관·운영
+            {text.legalTitle}
           </h2>
           <ul className="mt-4 space-y-2.5 text-[13.5px] text-muted">
             <li>
               <Link href="/privacy" className="transition hover:text-paper">
-                개인정보처리방침
+                {text.privacyLabel}
               </Link>
             </li>
             <li>
@@ -90,13 +118,13 @@ export default function SiteFooter() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 transition hover:text-paper"
               >
-                노션 공식 문서로 보기
+                {text.notionLabel}
                 <span aria-hidden="true">↗</span>
               </a>
             </li>
             <li>
               <Link href="/terms" className="transition hover:text-paper">
-                이용약관
+                {text.termsLabel}
               </Link>
             </li>
             <li>
@@ -116,6 +144,11 @@ export default function SiteFooter() {
               </a>
             </li>
           </ul>
+          {locale === "en" ? (
+            <p className="mt-3 max-w-[15rem] text-[11.5px] leading-relaxed text-muted-soft">
+              {text.legalNote}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -123,7 +156,7 @@ export default function SiteFooter() {
         <div className="shell flex flex-col gap-2 py-6 text-[12px] text-muted-soft sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 {SITE.studio}. All rights reserved.</p>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>제작·운영 {SITE.studio}</span>
+            <span>{text.operator}</span>
             <span className="hidden sm:inline" aria-hidden="true">
               ·
             </span>
@@ -135,6 +168,17 @@ export default function SiteFooter() {
             >
               keeptrackstudio.github.io
             </a>
+            <span className="hidden sm:inline" aria-hidden="true">
+              ·
+            </span>
+            <Link
+              href={text.otherLanguageHref}
+              hrefLang={locale === "ko" ? "en" : "ko"}
+              lang={locale === "ko" ? "en" : "ko"}
+              className="underline decoration-white/20 underline-offset-2 transition hover:text-paper"
+            >
+              {text.otherLanguage}
+            </Link>
           </p>
         </div>
       </div>

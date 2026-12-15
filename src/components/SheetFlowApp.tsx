@@ -3,8 +3,10 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import PreviewTable from "@/components/PreviewTable";
+import { APP_COPY } from "@/lib/copy";
+import type { Locale } from "@/lib/locale";
 import type { ExtractResult, PageResult } from "@/lib/pdf-table";
-import { SAMPLE_QUOTE_TABLE, SAMPLE_TABLE } from "@/lib/sample";
+import { sampleTable } from "@/lib/sample";
 
 type Status = "idle" | "parsing" | "ready" | "error";
 type View = "all" | number;
@@ -16,7 +18,8 @@ interface Notice {
   text: string;
 }
 
-export default function SheetFlowApp() {
+export default function SheetFlowApp({ locale = "ko" }: { locale?: Locale }) {
+  const t = APP_COPY[locale];
   const [status, setStatus] = useState<Status>("idle");
   const [notice, setNotice] = useState<Notice | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -119,9 +122,10 @@ export default function SheetFlowApp() {
     if (inputRef.current) inputRef.current.value = "";
   }, []);
 
-  const loadSample = useCallback((kind: "trade" | "quote" = "trade") => {
-    const source = kind === "quote" ? SAMPLE_QUOTE_TABLE : SAMPLE_TABLE;
-    const label = kind === "quote" ? "견적서_샘플" : "거래명세서_샘플";
+  const loadSample = useCallback(
+    (kind: "trade" | "quote" = "trade") => {
+    const source = sampleTable(locale, kind);
+    const label = kind === "quote" ? t.sampleQuoteLabel : t.sampleTradeLabel;
     setSampleKind(kind);
     setFileName(label);
     setFileSize(0);
@@ -135,12 +139,14 @@ export default function SheetFlowApp() {
     setStatus("ready");
     setNotice({
       tone: "info",
-      text: "PDF 없이 체험 중입니다. 실제 파일을 올리면 같은 방식으로 표를 읽어 옵니다.",
+      text: t.noteSampleMode,
     });
     requestAnimationFrame(() => {
       document.getElementById("tool-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-  }, []);
+    },
+    [locale, t],
+  );
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -148,14 +154,14 @@ export default function SheetFlowApp() {
         setStatus("error");
         setNotice({
           tone: "error",
-          text: "40MB 를 넘는 PDF 는 브라우저에서 처리하기 어렵습니다. 페이지를 나눠 올려 주세요.",
+          text: t.errorTooLarge,
         });
         return;
       }
       const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
       if (!isPdf) {
         setStatus("error");
-        setNotice({ tone: "error", text: "PDF 파일만 올릴 수 있습니다." });
+        setNotice({ tone: "error", text: t.errorNotPdf });
         return;
       }
 
@@ -205,17 +211,17 @@ export default function SheetFlowApp() {
         if (result.looksScanned) {
           setNotice({
             tone: "warn",
-            text: "이 PDF 에서는 글자를 찾지 못했습니다. 스캔 이미지로만 만들어진 PDF 는 OCR 없이 변환할 수 없습니다.",
+            text: t.warnScanned,
           });
         } else if (result.merged.length === 0) {
           setNotice({
             tone: "warn",
-            text: "글자는 읽었지만 표로 묶을 만한 줄을 찾지 못했습니다. 표가 이미지로 들어 있지 않은지 확인해 주세요.",
+            text: t.warnNoTable,
           });
         } else {
           setNotice({
             tone: "info",
-            text: `${result.pageCount}페이지에서 ${result.itemCount.toLocaleString("ko-KR")}개 글자 조각을 읽어 표를 복원했습니다. (${result.elapsedMs}ms) 어긋난 칸은 직접 고칠 수 있습니다.`,
+            text: t.noteSuccess(result.pageCount, result.itemCount, result.elapsedMs),
           });
         }
       } catch (error) {
@@ -224,15 +230,13 @@ export default function SheetFlowApp() {
         setStatus("error");
         setNotice({
           tone: "error",
-          text: isPassword
-            ? "암호가 걸린 PDF 입니다. 암호를 해제한 뒤 다시 올려 주세요."
-            : `PDF 를 읽지 못했습니다. (${message || "알 수 없는 오류"}) 파일이 손상되지 않았는지 확인해 주세요.`,
+          text: isPassword ? t.errorPassword : t.errorRead(message),
         });
       } finally {
         setProgress(null);
       }
     },
-    [],
+    [t],
   );
 
   /** 사이트에 들어 있는 샘플 PDF 를 받아 실제 변환 과정을 그대로 보여 준다. */
@@ -241,21 +245,21 @@ export default function SheetFlowApp() {
     setNotice(null);
     setProgress({ done: 0, total: 1 });
     try {
-      const response = await fetch("/samples/trade-statement.pdf");
-      if (!response.ok) throw new Error("샘플 PDF를 받지 못했습니다");
+      const response = await fetch(t.samplePdfUrl);
+      if (!response.ok) throw new Error(t.samplePdfFailed);
       const blob = await response.blob();
-      const file = new File([blob], "거래명세서_샘플.pdf", { type: "application/pdf" });
+      const file = new File([blob], t.samplePdfName, { type: "application/pdf" });
       await handleFile(file);
     } catch (error) {
       setStatus("error");
       setNotice({
         tone: "error",
-        text: `샘플 PDF를 불러오지 못했습니다. (${(error as Error).message})`,
+        text: t.errorSamplePdf((error as Error).message),
       });
       setProgress(null);
     }
     // handleFile 이 상태를 마무리하므로 여기서는 진행 표시만 정리한다.
-  }, [handleFile]);
+  }, [handleFile, t]);
 
 
   const onPick = useCallback(
@@ -300,13 +304,13 @@ export default function SheetFlowApp() {
       } catch (error) {
         setNotice({
           tone: "error",
-          text: `파일을 만들지 못했습니다. (${(error as Error).message})`,
+          text: t.errorExport((error as Error).message),
         });
       } finally {
         setBusy(null);
       }
     },
-    [exportRows, fileName, header, parseNumbers, sheetName],
+    [exportRows, fileName, header, parseNumbers, sheetName, t],
   );
 
   const copyTsv = useCallback(async () => {
@@ -318,11 +322,11 @@ export default function SheetFlowApp() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      setNotice({ tone: "warn", text: "클립보드에 복사하지 못했습니다. 브라우저 권한을 확인해 주세요." });
+      setNotice({ tone: "warn", text: t.warnClipboard });
     } finally {
       setBusy(null);
     }
-  }, [exportRows]);
+  }, [exportRows, t]);
 
   const rowCount = header ? Math.max(0, currentRows.length - 1) : currentRows.length;
   const columnCount = currentRows.reduce((max, row) => Math.max(max, row.length), 0);
@@ -358,13 +362,13 @@ export default function SheetFlowApp() {
                   <path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15" />
                 </svg>
               </span>
-              PDF 표 → 엑셀 변환기
+              {t.converterTitle}
             </h2>
             <div className="flex items-center gap-1.5">
               <span className="pill">
-                <Dot /> 100% 브라우저 처리
+                <Dot /> {t.pillInBrowser}
               </span>
-              <span className="pill">회원가입 없음</span>
+              <span className="pill">{t.pillNoSignup}</span>
             </div>
           </div>
 
@@ -421,10 +425,10 @@ export default function SheetFlowApp() {
               </div>
 
               <p className="mt-4 text-[15px] font-semibold text-paper">
-                {status === "parsing" ? "표를 읽는 중…" : "PDF 파일을 여기에 끌어다 놓으세요"}
+                {status === "parsing" ? t.parsingTitle : t.dropTitle}
               </p>
               <p className="mt-1.5 text-[13px] text-muted">
-                거래명세서 · 견적서 · 재무제표처럼 표가 들어 있는 PDF
+                {t.dropHint}
               </p>
 
               {status === "parsing" ? (
@@ -440,7 +444,7 @@ export default function SheetFlowApp() {
                     />
                   </div>
                   <p className="mt-2 text-[12px] text-muted-soft">
-                    {progress ? `${progress.done} / ${progress.total} 페이지` : "준비 중…"}
+                    {progress ? t.progress(progress.done, progress.total) : t.progressPreparing}
                   </p>
                 </div>
               ) : (
@@ -450,14 +454,14 @@ export default function SheetFlowApp() {
                     onClick={() => inputRef.current?.click()}
                     className="btn btn-primary w-full sm:w-auto"
                   >
-                    PDF 선택하기
+                    {t.chooseFile}
                   </button>
                   <button
                     type="button"
                     onClick={() => loadSample("trade")}
                     className="btn btn-secondary w-full sm:w-auto"
                   >
-                    샘플 거래명세서로 체험하기
+                    {t.trySample}
                   </button>
                 </div>
               )}
@@ -468,14 +472,14 @@ export default function SheetFlowApp() {
                   onClick={() => void loadSamplePdf()}
                   className="mt-3 text-[12px] font-medium text-brand-cyan-soft underline decoration-brand-cyan/30 underline-offset-2 transition hover:text-brand-cyan"
                 >
-                  샘플 PDF로 실제 변환 과정 보기
+                  {t.tryRealSample}
                 </button>
               ) : null}
 
               <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11.5px] text-muted-soft">
-                <span>최대 40MB</span>
+                <span>{t.limitNote}</span>
                 <span aria-hidden="true">·</span>
-                <span>파일은 업로드되지 않고 브라우저 메모리에서만 처리됩니다</span>
+                <span>{t.dropPrivacyNote}</span>
               </p>
             </div>
           ) : null}
@@ -518,21 +522,21 @@ export default function SheetFlowApp() {
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-semibold text-paper" title={fileName}>
-                      {fileName || "붙여넣은 표"}
+                      {fileName || t.tableFallbackName}
                     </p>
                     <p className="text-[11px] text-muted-soft">
-                      {rowCount}행 × {columnCount}열
-                      {stats && stats.pages > 1 ? ` · ${stats.pages}페이지` : ""}
+                      {t.sizeLabel(rowCount, columnCount)}
+                      {stats && stats.pages > 1 ? t.pageSuffix(stats.pages) : ""}
                       {fileSize > 0 ? ` · ${formatSize(fileSize)}` : ""}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button type="button" onClick={() => inputRef.current?.click()} className="btn btn-ghost !text-[12.5px]">
-                    다른 파일
+                    {t.otherFile}
                   </button>
                   <button type="button" onClick={reset} className="btn btn-ghost !text-[12.5px]">
-                    초기화
+                    {t.reset}
                   </button>
                 </div>
               </div>
@@ -547,13 +551,13 @@ export default function SheetFlowApp() {
               />
 
               {multiPage ? (
-                <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="페이지 선택">
+                <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label={t.tabLabel}>
                   <TabButton active={view === "all"} onClick={() => setView("all")}>
-                    전체 합치기
+                    {t.allPages}
                   </TabButton>
                   {pageTables.map((table, index) => (
                     <TabButton key={index} active={view === index} onClick={() => setView(index)}>
-                      {index + 1}페이지
+                      {t.pageTab(index + 1)}
                       <span className="ml-1 text-[10.5px] text-muted-soft">{Math.max(0, table.length - 1)}</span>
                     </TabButton>
                   ))}
@@ -562,15 +566,13 @@ export default function SheetFlowApp() {
 
               {leadCount > 0 ? (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/8 bg-white/3 px-3 py-2 text-[12px] text-muted-soft">
-                  <span>
-                    표 위 {leadCount}줄(문서 제목·회사 정보)은 자동으로 정리했습니다.
-                  </span>
+                  <span>{t.leadRemoved(leadCount)}</span>
                   <button
                     type="button"
                     onClick={restoreLead}
                     className="rounded-md px-2 py-1 font-medium text-brand-cyan-soft transition hover:bg-brand-cyan/10"
                   >
-                    다시 포함하기
+                    {t.leadRestore}
                   </button>
                 </div>
               ) : null}
@@ -579,6 +581,7 @@ export default function SheetFlowApp() {
                 <PreviewTable
                   rows={currentRows}
                   header={header}
+                  locale={locale}
                   onChangeCell={handleCell}
                   onDeleteRow={handleDeleteRow}
                 />
@@ -592,7 +595,7 @@ export default function SheetFlowApp() {
                     onChange={(event) => setHeader(event.target.checked)}
                     className="h-4 w-4 rounded border-white/25 bg-ink-800 accent-brand-cyan"
                   />
-                  첫 행을 머리글로 사용
+                  {t.headerToggle}
                 </label>
                 <span className="hidden h-4 w-px bg-white/10 sm:block" aria-hidden="true" />
                 <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px] text-muted">
@@ -602,11 +605,11 @@ export default function SheetFlowApp() {
                     onChange={(event) => setParseNumbers(event.target.checked)}
                     className="h-4 w-4 rounded border-white/25 bg-ink-800 accent-brand-cyan"
                   />
-                  숫자를 숫자로 저장
+                  {t.numbersToggle}
                 </label>
                 <span className="hidden h-4 w-px bg-white/10 sm:block" aria-hidden="true" />
                 <label className="flex items-center gap-2 text-[12.5px] text-muted">
-                  시트 이름
+                  {t.sheetName}
                   <input
                     value={sheetName}
                     onChange={(event) => setSheetName(event.target.value)}
@@ -616,7 +619,7 @@ export default function SheetFlowApp() {
                   />
                 </label>
                 <button type="button" onClick={handleAddRow} className="btn btn-ghost ml-auto !text-[12.5px]">
-                  + 행 추가
+                  {t.addRow}
                 </button>
                 <button
                   type="button"
@@ -624,7 +627,7 @@ export default function SheetFlowApp() {
                   disabled={busy === "copy" || currentRows.length === 0}
                   className="btn btn-ghost !text-[12.5px]"
                 >
-                  {copied ? "복사됨" : "표 복사"}
+                  {copied ? t.copied : t.copyTable}
                 </button>
               </div>
 
@@ -649,7 +652,7 @@ export default function SheetFlowApp() {
                     <path d="M12 4v11m0 0 4-4m-4 4-4-4" />
                     <path d="M5 19h14" />
                   </svg>
-                  {busy === "xlsx" ? "만드는 중…" : "엑셀(.xlsx) 내려받기"}
+                  {busy === "xlsx" ? t.building : t.downloadXlsx}
                 </button>
                 <button
                   type="button"
@@ -657,14 +660,14 @@ export default function SheetFlowApp() {
                   disabled={busy !== null || currentRows.length === 0}
                   className="btn btn-secondary flex-1"
                 >
-                  {busy === "csv" ? "만드는 중…" : "CSV 내려받기"}
+                  {busy === "csv" ? t.building : t.downloadCsv}
                 </button>
                 <button
                   type="button"
                   onClick={() => loadSample(sampleKind === "trade" ? "quote" : "trade")}
                   className="btn btn-ghost sm:w-auto"
                 >
-                  {sampleKind === "trade" ? "견적서 예시 보기" : "거래명세서 예시 보기"}
+                  {sampleKind === "trade" ? t.showQuote : t.showInvoice}
                 </button>
               </div>
 
@@ -683,7 +686,7 @@ export default function SheetFlowApp() {
                   <rect x="4" y="10.5" width="16" height="10.5" rx="2.5" />
                   <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
                 </svg>
-                내려받은 파일은 이 브라우저에서 바로 만들어집니다. 어떤 파일도 서버로 전송되지 않습니다.
+                {t.privacyNote}
               </p>
             </div>
           ) : null}

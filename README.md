@@ -8,6 +8,8 @@
 - 운영: KeepTrackStudio (문의 oyc2902@gmail.com)
 - 개인정보처리방침: `/privacy` (노션 공식 문서: <https://pepper-hyssop-169.notion.site/SheetFlow-437baf2da3bc8141800af54899563328>)
 - 이용약관: `/terms`
+- 영문 버전: `/en` — 글로벌 검색(`pdf table to excel free`, `convert pdf to xlsx in browser`)용 영어 페이지.
+  헤더의 `KO / EN` 버튼으로 두 언어를 오가고, 두 주소는 `hreflang` 과 `/sitemap.xml` 로 서로를 가리킵니다.
 
 ## 미리보기
 
@@ -31,14 +33,15 @@
    지우고, 여러 페이지 표를 한 파일로 합칩니다.
 4. **1클릭 샘플 체험** — PDF 없이 버튼 한 번으로 거래명세서·견적서 샘플 표를 불러오고,
    `샘플 PDF로 실제 변환 과정 보기` 로 내려받지 않은 PDF 도 바로 변환해 봅니다.
-   샘플 PDF 두 개(`public/samples/`)는 내려받아 시험해 볼 수 있습니다.
+   샘플 PDF 두 개(`public/samples/`)는 내려받아 시험해 볼 수 있습니다. 영문 페이지에는
+   영어 샘플 표와 영어 샘플 PDF(`invoice-en.pdf`, `quote-en.pdf`)를 따로 두었습니다.
 
 ## 시작하기
 
 ```bash
 npm install      # postinstall 이 pdf.js 워커를 public/ 으로 복사합니다
 npm run dev      # http://localhost:3000
-npm test         # 좌표→표 복원, 실제 PDF 추출, xlsx 왕복, CSV BOM 검증
+npm test         # 좌표→표 복원, 실제 PDF 추출(한/영), xlsx 왕복, CSV BOM, 영문 UI 검증
 npm run build    # 프로덕션 빌드
 npm start        # 빌드 결과 실행
 ```
@@ -80,33 +83,44 @@ node scripts/copy-pdfjs.mjs
 ```
 src/
   app/
-    layout.tsx        메타데이터, AdSense·Analytics 스크립트, 헤더/푸터
-    page.tsx          히어로 + 변환기 + 가이드 콘텐츠 + FAQ (JSON-LD 포함)
-    privacy/page.tsx  개인정보처리방침 (노션 공식 문서 링크 포함)
-    terms/page.tsx    이용약관
+    (ko)/             한국어 사이트 (html lang="ko")
+      layout.tsx      메타데이터, AdSense·Analytics 스크립트, 헤더/푸터
+      page.tsx        히어로 + 변환기 + 가이드 콘텐츠 + FAQ (JSON-LD 포함)
+      guide/          /guide 목록과 /guide/[slug] 상세
+      privacy/page.tsx  개인정보처리방침 (노션 공식 문서 링크 포함)
+      terms/page.tsx    이용약관
+    (en)/             영문 사이트 (html lang="en")
+      layout.tsx      영문 메타데이터·OG (locale en_US)
+      en/page.tsx     /en 영어 랜딩 (히어로·변환기·가이드·FAQ·JSON-LD)
     icon.png          파비콘 (로고에서 투명 배경으로 추출)
     sitemap.ts, robots.ts
   components/
-    SheetFlowApp.tsx  변환기 본체 (드래그 앤 드롭, 진행률, 탭, 내보내기)
+    SheetFlowApp.tsx  변환기 본체 (드래그 앤 드롭, 진행률, 탭, 내보내기) — locale prop 으로 ko/en
     PreviewTable.tsx  편집 가능한 결과 표
     AdSlot.tsx        애드센스 광고 영역 (환경변수 없으면 렌더링하지 않음)
-    SiteHeader.tsx, SiteFooter.tsx
+    SiteHeader.tsx    로고·메뉴·KO/EN 전환
+    SiteFooter.tsx, Icons.tsx
+  content/
+    en-home.ts        /en 화면 문구 (히어로·특징·가이드·FAQ)
   lib/
     pdf-table.ts      좌표 → 표 복원 엔진 + pdf.js 연결
     export-sheet.ts   xlsx / csv 생성과 다운로드
-    sample.ts         샘플 표·샘플 PDF 정보
-    site.ts           사이트 상수 (주소, 이메일, 노션 링크, 광고 ID)
+    copy.ts           변환기 화면 문구 사전 (ko / en)
+    locale.ts         Locale 타입과 숫자 표기 로캘
+    sample.ts         샘플 표·샘플 PDF 정보 (ko / en)
+    site.ts           사이트 상수 (주소, 이메일, 노션 링크, 광고 ID, hreflang)
 tests/verify.ts       검증 스크립트 (npm test)
 scripts/
   copy-pdfjs.mjs      pdf.js 워커 복사 (postinstall)
-  make-samples.py     샘플 PDF 생성 (PyMuPDF)
+  make-samples.py     한국어 샘플 PDF 생성 (PyMuPDF)
+  make-samples-en.py  영문 샘플 PDF 생성 (invoice-en, quote-en)
 public/
   logo.png            원본 로고
   logo-mark.png       투명 배경 로고 (헤더·히어로)
   og.png              공유 미리보기 이미지
   pdf.worker.min.mjs  pdf.js 워커
   ads.txt             AdSense 판매자 인증 템플릿
-  samples/*.pdf       테스트용 거래명세서·견적서
+  samples/*.pdf       테스트용 거래명세서·견적서 (영문 invoice-en, quote-en 포함)
 ```
 
 ## 표 복원 방식
