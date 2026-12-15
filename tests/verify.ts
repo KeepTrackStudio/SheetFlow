@@ -38,7 +38,19 @@ import {
   toCsv,
   workbookToArrayBuffer,
 } from "../src/lib/export-sheet";
-import { SAMPLE_QUOTE_TABLE, SAMPLE_TABLE } from "../src/lib/sample";
+import {
+  SAMPLE_HEADER_EN,
+  SAMPLE_QUOTE_TABLE,
+  SAMPLE_QUOTE_TABLE_EN,
+  SAMPLE_TABLE,
+  SAMPLE_TABLE_EN,
+  sampleFiles,
+  sampleTable,
+} from "../src/lib/sample";
+import { APP_COPY } from "../src/lib/copy";
+import { EN_PAGE } from "../src/content/en-home";
+import sitemap from "../src/app/sitemap";
+import { SITE } from "../src/lib/site";
 
 let passed = 0;
 const failures: string[] = [];
@@ -512,6 +524,186 @@ async function main(): Promise<void> {
     }
     // 광고 스크립트 안내용으로 넣은 코드 조각도 검사 대상이다.
     assert.equal(offenders.length, 0, `한자/일본어 문자가 섞였다:\n${offenders.join("\n")}`);
+  });
+
+  console.log("\n[5] 영문 버전(/en)");
+
+  await check("영문 샘플 거래명세서는 8열이고 엑셀로 다시 읽힌다", () => {
+    for (const row of SAMPLE_TABLE_EN) assert.equal(row.length, 8);
+    assert.deepEqual(SAMPLE_TABLE_EN[0], SAMPLE_HEADER_EN);
+    assert.ok(
+      SAMPLE_TABLE_EN.some((row) => row.includes("Total") && row.includes("713,400")),
+      "합계 행이 없다",
+    );
+    const workbook = buildWorkbook({ rows: SAMPLE_TABLE_EN, sheetName: "invoice-sample" });
+    const again = XLSX.read(workbookToArrayBuffer(workbook), { type: "array" });
+    assert.ok(again.Sheets["invoice-sample"], "영문 시트가 만들어지지 않았다");
+  });
+
+  await check("영문 견적서 샘플은 5열이고 금액이 들어 있다", () => {
+    const columns = SAMPLE_QUOTE_TABLE_EN[0].length;
+    assert.equal(columns, 5);
+    for (const row of SAMPLE_QUOTE_TABLE_EN) assert.equal(row.length, columns);
+    assert.ok(SAMPLE_QUOTE_TABLE_EN.some((row) => row[4] === "1,610,000"));
+  });
+
+  await check("sampleTable 은 언어에 맞는 표를 돌려준다", () => {
+    assert.equal(sampleTable("ko", "trade"), SAMPLE_TABLE);
+    assert.equal(sampleTable("en", "quote"), SAMPLE_QUOTE_TABLE_EN);
+    assert.deepEqual(
+      sampleFiles("en").map((file) => file.href),
+      ["/samples/invoice-en.pdf", "/samples/quote-en.pdf"],
+    );
+    assert.deepEqual(
+      sampleFiles("ko").map((file) => file.href),
+      ["/samples/trade-statement.pdf", "/samples/quotation.pdf"],
+    );
+  });
+
+  await check("영문 2페이지 invoice PDF 에서 표가 영어 그대로 복원된다", async () => {
+    const result = await extractPdfTables(readPdf("public/samples/invoice-en.pdf"));
+    assert.equal(result.pageCount, 2);
+    const page1 = result.pages[0].rows;
+    const headerIndex = page1.findIndex((row) => row[0] === "No.");
+    assert.ok(headerIndex >= 0, `머리글 행을 찾지 못했다: ${JSON.stringify(page1.slice(0, 5))}`);
+    assert.deepEqual(page1[headerIndex], [
+      "No.",
+      "Item",
+      "Specification",
+      "Qty",
+      "Unit Price",
+      "Amount",
+      "Tax",
+    ]);
+    assert.deepEqual(page1[headerIndex + 1], [
+      "1",
+      "A4 copy paper",
+      "80 gsm / 500 sheets",
+      "12",
+      "4,200",
+      "50,400",
+      "5,040",
+    ]);
+    const numbers = result.merged
+      .filter((row) => /^\d+$/.test(row[0]))
+      .map((row) => Number(row[0]));
+    assert.deepEqual(numbers, Array.from({ length: 20 }, (_, i) => i + 1));
+    assert.ok(
+      result.merged.some((row) => row.includes("Total") && row.includes("1,242,600")),
+      "합계 행이 없다",
+    );
+  });
+
+  await check("영문 1페이지 quote PDF 도 표로 복원된다", async () => {
+    const result = await extractPdfTables(readPdf("public/samples/quote-en.pdf"));
+    assert.equal(result.pageCount, 1);
+    const table = result.pages[0].rows;
+    const headerIndex = table.findIndex((row) => row[0] === "Item");
+    assert.ok(headerIndex >= 0, `머리글 행을 찾지 못했다: ${JSON.stringify(table.slice(0, 4))}`);
+    assert.deepEqual(table[headerIndex], ["Item", "Description", "Qty", "Unit Price", "Amount"]);
+    assert.deepEqual(table[headerIndex + 1], [
+      "Service scoping",
+      "Requirements review and schedule",
+      "1",
+      "150,000",
+      "150,000",
+    ]);
+    assert.ok(table.some((row) => row[4] === "1,690,000"), "합계 금액을 찾지 못했다");
+  });
+
+  await check("영문 화면 문구에 한글·한자가 섞이지 않는다", () => {
+    const forbidden = /[\uac00-\ud7af\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/;
+    const strings: string[] = [];
+    const collect = (value: unknown) => {
+      if (typeof value === "string") {
+        strings.push(value);
+      } else if (typeof value === "function") {
+        const call = value as (...args: unknown[]) => unknown;
+        strings.push(String(call(2, 3, true)), String(call(1, 1, false)));
+      } else if (Array.isArray(value)) {
+        value.forEach(collect);
+      } else if (value && typeof value === "object") {
+        Object.values(value).forEach(collect);
+      }
+    };
+    collect(APP_COPY.en);
+    collect(EN_PAGE);
+    const offenders = strings.filter((text) => forbidden.test(text));
+    assert.equal(
+      offenders.length,
+      0,
+      `영문 문구에 한글/한자가 섞였다: ${JSON.stringify(offenders.slice(0, 5))}`,
+    );
+  });
+
+  await check("영문 UI 에 변환·내려받기 문구가 모두 있다", () => {
+    const t = APP_COPY.en;
+    assert.equal(t.downloadXlsx, "Download Excel (.xlsx)");
+    assert.equal(t.downloadCsv, "Download CSV");
+    assert.equal(t.chooseFile, "Choose a PDF");
+    assert.equal(t.dropTitle, "Drop your PDF here");
+    assert.equal(t.trySample, "Try a sample invoice");
+    assert.equal(t.headerToggle, "Use the first row as a header");
+    assert.ok(t.previewEmpty.startsWith("No table found"));
+    assert.equal(t.progress(1, 3), "Page 1 of 3");
+    assert.equal(EN_PAGE.hero.primary, "Convert a PDF now");
+    assert.equal(EN_PAGE.faq.length, 5);
+    assert.equal(EN_PAGE.guide.reasons.length, 3);
+    assert.equal(EN_PAGE.guide.useCases.length, 6);
+    assert.equal(EN_PAGE.steps.length, 3);
+    assert.equal(EN_PAGE.features.length, 3);
+    // 영문 검색어가 제목·설명에 들어 있어야 한다.
+    assert.ok(/pdf table to excel free/i.test(EN_PAGE.metaTitle), "제목에 영문 검색어가 없다");
+    assert.ok(
+      /convert pdf to xlsx/i.test(EN_PAGE.metaTitle),
+      "제목에 browser 변환 검색어가 없다",
+    );
+    assert.ok(/no upload/i.test(EN_PAGE.metaDescription));
+  });
+
+  await check("영문 페이지 소스에 한글이 남아 있지 않다", () => {
+    const hangul = /[\uac00-\ud7af]/;
+    const files = [
+      "src/app/(en)/layout.tsx",
+      "src/app/(en)/en/page.tsx",
+      "src/content/en-home.ts",
+    ];
+    const offenders = files.filter((file) => hangul.test(readFileSync(file, "utf8")));
+    assert.equal(offenders.length, 0, `영문 소스에 한글이 남았다: ${offenders.join(", ")}`);
+  });
+
+  await check("헤더에 KO/EN 전환이 있고 두 언어 레이아웃이 lang 을 지정한다", () => {
+    const header = readFileSync("src/components/SiteHeader.tsx", "utf8");
+    assert.ok(header.includes('href="/en"'), "헤더에 /en 링크가 없다");
+    assert.ok(header.includes('hrefLang="ko"') && header.includes('hrefLang="en"'));
+    assert.ok(header.includes("KO") && header.includes("EN"));
+    assert.ok(
+      readFileSync("src/app/(ko)/layout.tsx", "utf8").includes('lang="ko"'),
+      "한국어 레이아웃에 lang=ko 가 없다",
+    );
+    assert.ok(
+      readFileSync("src/app/(en)/layout.tsx", "utf8").includes('lang="en"'),
+      "영문 레이아웃에 lang=en 이 없다",
+    );
+    const enPage = readFileSync("src/app/(en)/en/page.tsx", "utf8");
+    assert.ok(enPage.includes('locale="en"'), "영문 페이지가 변환기에 en 을 넘기지 않는다");
+    assert.ok(enPage.includes("FAQPage"), "영문 FAQ 구조화 데이터가 없다");
+  });
+
+  await check("사이트맵에 /en 과 hreflang alternates 가 들어 있다", () => {
+    const list = sitemap();
+    const korean = list.find((item) => item.url === `${SITE.url}/`);
+    const english = list.find((item) => item.url === `${SITE.url}/en`);
+    assert.ok(korean, "사이트맵에 한국어 홈이 없다");
+    assert.ok(english, "사이트맵에 /en 이 없다");
+    const languages = english?.alternates?.languages as unknown as Record<string, string>;
+    assert.ok(languages, "/en 항목에 언어 정보가 없다");
+    assert.equal(languages.ko, `${SITE.url}/`);
+    assert.equal(languages.en, `${SITE.url}/en`);
+    assert.equal(languages["x-default"], `${SITE.url}/en`);
+    const koreanLanguages = korean?.alternates?.languages as unknown as Record<string, string>;
+    assert.equal(koreanLanguages.en, `${SITE.url}/en`);
+    assert.ok(list.length >= 6, "사이트맵 항목이 너무 적다");
   });
 
   console.log(`\n결과: ${passed}개 통과, ${failures.length}개 실패`);

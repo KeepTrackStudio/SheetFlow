@@ -1,24 +1,98 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import type { Locale } from "@/lib/locale";
 import { SITE } from "@/lib/site";
 
-const NAV = [
-  { href: "/#app", label: "변환기" },
-  { href: "/#how", label: "사용법" },
-  { href: "/guide", label: "가이드" },
-  { href: "/#faq", label: "자주 묻는 질문" },
-];
+const NAV: Record<Locale, { href: string; label: string }[]> = {
+  ko: [
+    { href: "/#app", label: "변환기" },
+    { href: "/#how", label: "사용법" },
+    { href: "/guide", label: "가이드" },
+    { href: "/#faq", label: "자주 묻는 질문" },
+  ],
+  en: [
+    { href: "/en#app", label: "Converter" },
+    { href: "/en#how", label: "How it works" },
+    { href: "/en#guide", label: "Guide" },
+    { href: "/en#faq", label: "FAQ" },
+  ],
+};
 
-export default function SiteHeader() {
+const TEXT: Record<
+  Locale,
+  { home: string; logoAlt: string; navLabel: string; cta: string; ctaShort: string; studio: string; studioTitle: string; switchLabel: string }
+> = {
+  ko: {
+    home: "홈",
+    logoAlt: "SheetFlow 로고",
+    navLabel: "주요 메뉴",
+    cta: "무료로 변환하기",
+    ctaShort: "변환하기",
+    studio: `${SITE.studio} 제공`,
+    studioTitle: `${SITE.studio} 공식 사이트 (새 창)`,
+    switchLabel: "언어 선택",
+  },
+  en: {
+    home: "Home",
+    logoAlt: "SheetFlow logo",
+    navLabel: "Main menu",
+    cta: "Convert for free",
+    ctaShort: "Convert",
+    studio: `by ${SITE.studio}`,
+    studioTitle: `${SITE.studio} website (opens in a new tab)`,
+    switchLabel: "Language",
+  },
+};
+
+/** KO / EN 언어 전환. 서로의 주소로 바로 이동한다. */
+function LanguageSwitch({ locale }: { locale: Locale }) {
+  const active = "rounded-full bg-brand-cyan/15 px-2.5 py-1 text-brand-cyan-soft";
+  const idle = "rounded-full px-2.5 py-1 text-muted transition hover:text-paper";
+  return (
+    <div
+      role="group"
+      aria-label={TEXT[locale].switchLabel}
+      className="flex items-center gap-0.5 rounded-full border border-white/12 bg-ink-950/60 p-0.5 text-[11px] font-bold"
+    >
+      <Link
+        href="/"
+        hrefLang="ko"
+        lang="ko"
+        aria-current={locale === "ko" ? "true" : undefined}
+        className={locale === "ko" ? active : idle}
+      >
+        KO
+      </Link>
+      <Link
+        href="/en"
+        hrefLang="en"
+        lang="en"
+        aria-current={locale === "en" ? "true" : undefined}
+        className={locale === "en" ? active : idle}
+      >
+        EN
+      </Link>
+    </div>
+  );
+}
+
+export default function SiteHeader({ locale = "ko" }: { locale?: Locale }) {
+  const text = TEXT[locale];
+  const ctaHref = locale === "ko" ? "/#app" : "/en#app";
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/8 bg-ink-900/80 backdrop-blur-xl">
-      <div className="shell flex h-16 items-center justify-between gap-4">
+      <div className="shell flex h-16 items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2.5 rounded-xl px-1 py-1">
+          <Link
+            href={locale === "ko" ? "/" : "/en"}
+            aria-label={text.home}
+            className="flex items-center gap-2.5 rounded-xl px-1 py-1"
+          >
             <Image
               src="/logo-mark.png"
-              alt="SheetFlow 로고"
+              alt={text.logoAlt}
               width={34}
               height={34}
               priority
@@ -33,39 +107,48 @@ export default function SiteHeader() {
             href={SITE.studioUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-1.5 rounded-full border border-white/12 bg-white/4 px-2.5 py-1 text-[11.5px] font-semibold text-muted transition hover:border-brand-emerald/40 hover:text-brand-emerald-soft sm:inline-flex"
-            title="KeepTrackStudio 공식 사이트 (새 창)"
+            className="hidden items-center gap-1.5 rounded-full border border-white/12 bg-white/4 px-2.5 py-1 text-[11.5px] font-semibold text-muted transition hover:border-brand-emerald/40 hover:text-brand-emerald-soft xl:inline-flex"
+            title={text.studioTitle}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-brand-emerald" />
-            {SITE.studio} 제공
+            {text.studio}
             <span aria-hidden="true">↗</span>
           </a>
         </div>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="주요 메뉴">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-white/5 hover:text-paper"
-            >
-              {item.label}
-            </Link>
-          ))}
-          <Link
-            href="/privacy"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-white/5 hover:text-paper"
-          >
-            개인정보처리방침
-          </Link>
-          <Link href="/#app" className="btn btn-primary ml-2 !px-4 !py-2 !text-[13px]">
-            무료로 변환하기
-          </Link>
-        </nav>
+        <div className="flex items-center gap-2">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label={text.navLabel}>
+            {NAV[locale].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-white/5 hover:text-paper"
+              >
+                {item.label}
+              </Link>
+            ))}
+            {locale === "ko" ? (
+              <Link
+                href="/privacy"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-white/5 hover:text-paper"
+              >
+                개인정보처리방침
+              </Link>
+            ) : null}
+          </nav>
 
-        <Link href="/#app" className="btn btn-primary !px-3.5 !py-2 !text-[13px] md:hidden">
-          변환하기
-        </Link>
+          <LanguageSwitch locale={locale} />
+
+          <Link
+            href={ctaHref}
+            className="btn btn-primary ml-1 hidden !px-4 !py-2 !text-[13px] md:inline-flex"
+          >
+            {text.cta}
+          </Link>
+          <Link href={ctaHref} className="btn btn-primary !px-3.5 !py-2 !text-[13px] md:hidden">
+            {text.ctaShort}
+          </Link>
+        </div>
       </div>
     </header>
   );

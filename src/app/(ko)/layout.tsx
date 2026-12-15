@@ -4,9 +4,9 @@ import Script from "next/script";
 
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { SITE, hasAdsense } from "@/lib/site";
+import { LANGUAGES, SITE, hasAdsense } from "@/lib/site";
 
-import "./globals.css";
+import "../globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   publisher: SITE.studio,
   applicationName: SITE.name,
   category: "productivity",
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { ...LANGUAGES } },
   openGraph: {
     type: "website",
     locale: "ko_KR",
@@ -62,7 +62,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function KoreanRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
@@ -71,9 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
-        {hasAdsense ? (
-          <meta name="google-adsense-account" content={SITE.adsenseClient} />
-        ) : null}
+        {hasAdsense ? <meta name="google-adsense-account" content={SITE.adsenseClient} /> : null}
       </head>
       <body className="min-h-dvh bg-ink-900 text-paper antialiased">
         <a
@@ -82,9 +80,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           변환기로 바로 가기
         </a>
-        <SiteHeader />
+        <SiteHeader locale="ko" />
         <main>{children}</main>
-        <SiteFooter />
+        <SiteFooter locale="ko" />
 
         {hasAdsense ? (
           <Script

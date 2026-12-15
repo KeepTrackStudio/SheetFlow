@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 import { SITE, hasAdsense } from "@/lib/site";
+import type { Locale } from "@/lib/locale";
 
 declare global {
   interface Window {
@@ -17,9 +18,11 @@ declare global {
 export default function AdSlot({
   slot,
   className = "",
+  locale = "ko",
 }: {
   slot?: string;
   className?: string;
+  locale?: Locale;
 }) {
   useEffect(() => {
     if (!hasAdsense) return;
@@ -36,9 +39,11 @@ export default function AdSlot({
   return (
     <aside
       className={`my-10 overflow-hidden rounded-xl border border-white/8 bg-ink-850/60 ${className}`}
-      aria-label="광고"
+      aria-label={locale === "ko" ? "광고" : "Advertisement"}
     >
-      <div className="px-3 pt-2 text-[10px] uppercase tracking-[0.14em] text-muted-soft">광고</div>
+      <div className="px-3 pt-2 text-[10px] uppercase tracking-[0.14em] text-muted-soft">
+        {locale === "ko" ? "광고" : "Ad"}
+      </div>
       <ins
         className="adsbygoogle"
         style={{ display: "block" }}
