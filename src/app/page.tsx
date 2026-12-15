@@ -347,6 +347,15 @@ export default function HomePage() {
             ))}
           </div>
         </div>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link href="/guide" className="btn btn-secondary">
+            변환 가이드 2편 읽어보기
+          </Link>
+          <span className="text-[12px] text-muted-soft">
+            표가 깨지는 이유와 스캔 PDF 구분법을 순서대로 정리했습니다.
+          </span>
+        </div>
       </section>
 
       <AdSlot slot="home-mid" className="shell" />

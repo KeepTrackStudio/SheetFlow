@@ -52,6 +52,11 @@ export default function SiteFooter() {
               </a>
             </li>
             <li>
+              <Link href="/guide" className="transition hover:text-paper">
+                PDF 표 변환 가이드
+              </Link>
+            </li>
+            <li>
               <a href="/#faq" className="transition hover:text-paper">
                 자주 묻는 질문
               </a>
