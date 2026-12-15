@@ -124,26 +124,29 @@ export default function SheetFlowApp({ locale = "ko" }: { locale?: Locale }) {
 
   const loadSample = useCallback(
     (kind: "trade" | "quote" = "trade") => {
-    const source = sampleTable(locale, kind);
-    const label = kind === "quote" ? t.sampleQuoteLabel : t.sampleTradeLabel;
-    setSampleKind(kind);
-    setFileName(label);
-    setFileSize(0);
-    setPageTables([source.map((row) => [...row])]);
-    setMergedTable(source.map((row) => [...row]));
-    setSheetName(label);
-    setHeader(true);
-    setView("all");
-    setStats({ pages: 1, elapsed: 0, items: 0 });
-    setLeadRows({});
-    setStatus("ready");
-    setNotice({
-      tone: "info",
-      text: t.noteSampleMode,
-    });
-    requestAnimationFrame(() => {
-      document.getElementById("tool-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+      const source = sampleTable(locale, kind);
+      const label = kind === "quote" ? t.sampleQuoteLabel : t.sampleTradeLabel;
+      setSampleKind(kind);
+      setFileName(label);
+      setFileSize(0);
+      setPageTables([source.map((row) => [...row])]);
+      setMergedTable(source.map((row) => [...row]));
+      setSheetName(label);
+      setHeader(true);
+      setView("all");
+      setStats({ pages: 1, elapsed: 0, items: 0 });
+      setLeadRows({});
+      setStatus("ready");
+      setNotice({
+        tone: "info",
+        text: t.noteSampleMode,
+      });
+      requestAnimationFrame(() => {
+        document.getElementById("tool-result")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
     },
     [locale, t],
   );
