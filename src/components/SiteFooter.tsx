@@ -1,0 +1,157 @@
+import Image from "next/image";
+import Link from "next/link";
+
+import { SITE } from "@/lib/site";
+
+export default function SiteFooter() {
+  return (
+    <footer className="border-t border-white/8 bg-ink-950/60">
+      <div className="shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/logo-mark.png"
+              alt=""
+              width={30}
+              height={30}
+              className="h-[30px] w-[30px]"
+              aria-hidden="true"
+            />
+            <span className="text-base font-bold tracking-tight text-paper">
+              Sheet<span className="text-gradient">Flow</span>
+            </span>
+          </div>
+          <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-muted-soft">
+            PDF 속 표를 엑셀과 CSV로 바꾸는 가장 빠른 방법. 업로드 없이 브라우저 안에서만
+            변환하고, 거래명세서·견적서·재무자료 정리를 가볍게 만듭니다.
+          </p>
+          <p className="mt-4 inline-flex items-center gap-2 rounded-lg border border-brand-emerald/25 bg-brand-emerald/8 px-2.5 py-1.5 text-[12px] font-medium text-brand-emerald-soft">
+            <LockIcon />
+            파일은 서버로 전송되지 않습니다
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-soft">
+            서비스
+          </h2>
+          <ul className="mt-4 space-y-2.5 text-[13.5px] text-muted">
+            <li>
+              <a href="/#app" className="transition hover:text-paper">
+                PDF 표 → 엑셀 변환기
+              </a>
+            </li>
+            <li>
+              <a href="/#how" className="transition hover:text-paper">
+                사용법 3단계
+              </a>
+            </li>
+            <li>
+              <a href="/#guide" className="transition hover:text-paper">
+                활용 가이드
+              </a>
+            </li>
+            <li>
+              <a href="/#faq" className="transition hover:text-paper">
+                자주 묻는 질문
+              </a>
+            </li>
+            <li>
+              <a
+                href="/samples/trade-statement.pdf"
+                download
+                className="transition hover:text-paper"
+              >
+                샘플 PDF 내려받기
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-soft">
+            약관·운영
+          </h2>
+          <ul className="mt-4 space-y-2.5 text-[13.5px] text-muted">
+            <li>
+              <Link href="/privacy" className="transition hover:text-paper">
+                개인정보처리방침
+              </Link>
+            </li>
+            <li>
+              <a
+                href={SITE.notionPrivacy}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 transition hover:text-paper"
+              >
+                노션 공식 문서로 보기
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <Link href="/terms" className="transition hover:text-paper">
+                이용약관
+              </Link>
+            </li>
+            <li>
+              <a
+                href={SITE.studioUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 transition hover:text-paper"
+              >
+                {SITE.studio}
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${SITE.email}`} className="transition hover:text-paper">
+                {SITE.email}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-white/6">
+        <div className="shell flex flex-col gap-2 py-6 text-[12px] text-muted-soft sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 {SITE.studio}. All rights reserved.</p>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>제작·운영 {SITE.studio}</span>
+            <span className="hidden sm:inline" aria-hidden="true">
+              ·
+            </span>
+            <a
+              href={SITE.studioUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-white/20 underline-offset-2 transition hover:text-paper"
+            >
+              keeptrackstudio.github.io
+            </a>
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="4" y="10.5" width="16" height="10.5" rx="2.5" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
