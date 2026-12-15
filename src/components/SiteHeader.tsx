@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 const NAV = [
   { href: "/#app", label: "변환기" },
   { href: "/#how", label: "사용법" },
-  { href: "/#guide", label: "활용 가이드" },
+  { href: "/guide", label: "가이드" },
   { href: "/#faq", label: "자주 묻는 질문" },
 ];
 
@@ -44,13 +44,13 @@ export default function SiteHeader() {
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="주요 메뉴">
           {NAV.map((item) => (
-            <a
+            <Link
               key={item.href}
               href={item.href}
               className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-white/5 hover:text-paper"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
           <Link
             href="/privacy"
@@ -58,14 +58,14 @@ export default function SiteHeader() {
           >
             개인정보처리방침
           </Link>
-          <a href="#app" className="btn btn-primary ml-2 !px-4 !py-2 !text-[13px]">
+          <Link href="/#app" className="btn btn-primary ml-2 !px-4 !py-2 !text-[13px]">
             무료로 변환하기
-          </a>
+          </Link>
         </nav>
 
-        <a href="#app" className="btn btn-primary !px-3.5 !py-2 !text-[13px] md:hidden">
+        <Link href="/#app" className="btn btn-primary !px-3.5 !py-2 !text-[13px] md:hidden">
           변환하기
-        </a>
+        </Link>
       </div>
     </header>
   );
