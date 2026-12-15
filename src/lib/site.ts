@@ -4,7 +4,7 @@ export const SITE = {
   title: "SheetFlow — PDF 표를 엑셀·CSV로 3초 만에",
   description:
     "PDF 속 거래명세서·견적서·재무제표 표를 엑셀(.xlsx)과 CSV로 3초 만에 바꿉니다. 파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://sheetflow.vercel.app").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://sheetflow-olive.vercel.app").replace(/\/$/, ""),
   studio: "KeepTrackStudio",
   studioUrl: "https://keeptrackstudio.github.io/",
   email: "oyc2902@gmail.com",
