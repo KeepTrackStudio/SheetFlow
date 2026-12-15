@@ -1,0 +1,31 @@
+{
+  "name": "sheetflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SheetFlow — PDF 표를 엑셀(.xlsx)/CSV로 3초 만에 바꾸는 브라우저 기반 변환기 (KeepTrackStudio)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/verify.ts",
+    "postinstall": "node scripts/copy-pdfjs.mjs"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "next": "15.5.29",
+    "pdfjs-dist": "4.10.38",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.13",
+    "@types/node": "22.15.3",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "tailwindcss": "4.1.13",
+    "tsx": "4.20.3",
+    "typescript": "5.9.2"
+  }
+}
