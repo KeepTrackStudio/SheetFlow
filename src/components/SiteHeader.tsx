@@ -29,7 +29,7 @@ const TEXT: Record<
     navLabel: "주요 메뉴",
     cta: "무료로 변환하기",
     ctaShort: "변환하기",
-    studio: `${SITE.studio} 제공`,
+    studio: `by ${SITE.studio}`,
     studioTitle: `${SITE.studio} 공식 사이트 (새 창)`,
     switchLabel: "언어 선택",
   },
