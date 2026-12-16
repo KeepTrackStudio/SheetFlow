@@ -31,6 +31,30 @@ const TEXT = {
     coffeeSr: "(새 창)",
     otherLanguage: "English version",
     otherLanguageHref: "/en",
+    otherToolsTitle: "KeepTrackStudio의 다른 도구",
+    otherToolsSr: "(새 창)",
+    otherTools: [
+      {
+        href: "https://painpick.vercel.app/",
+        name: "PainPick KR",
+        description: "1인 개발자용 불편함 데이터·아이디어 큐레이션",
+      },
+      {
+        href: "https://seller-pass.vercel.app/",
+        name: "SellerPass",
+        description: "구매대행·위탁판매 셀러용 엑셀 변환",
+      },
+      {
+        href: "https://taxmate-jet.vercel.app/",
+        name: "TaxMate",
+        description: "홈택스 자료 공제 분류·부가세 계산",
+      },
+      {
+        href: "https://keeptrackstudio.github.io/",
+        name: "KeepTrackStudio 공식 사이트",
+        description: "전체 제품과 스튜디오 소개",
+      },
+    ],
   },
   en: {
     tagline:
@@ -55,6 +79,30 @@ const TEXT = {
     coffeeSr: "(opens in a new tab)",
     otherLanguage: "Korean version",
     otherLanguageHref: "/",
+    otherToolsTitle: "More tools by KeepTrackStudio",
+    otherToolsSr: "(opens in a new tab)",
+    otherTools: [
+      {
+        href: "https://painpick.vercel.app/",
+        name: "PainPick KR",
+        description: "Pain-point data and product ideas for indie makers",
+      },
+      {
+        href: "https://seller-pass.vercel.app/",
+        name: "SellerPass",
+        description: "Spreadsheet conversion for marketplace sellers",
+      },
+      {
+        href: "https://taxmate-jet.vercel.app/",
+        name: "TaxMate",
+        description: "Expense sorting and VAT estimates for small businesses",
+      },
+      {
+        href: "https://keeptrackstudio.github.io/",
+        name: "KeepTrackStudio",
+        description: "All products and about the studio",
+      },
+    ],
   },
 } as const;
 
@@ -63,6 +111,33 @@ export default function SiteFooter({ locale = "ko" }: { locale?: Locale }) {
 
   return (
     <footer className="border-t border-white/8 bg-ink-950/60">
+      <div className="shell pt-14">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-soft">
+          {text.otherToolsTitle}
+        </h2>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {text.otherTools.map((tool) => (
+            <li key={tool.href}>
+              <a
+                href={tool.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block h-full rounded-xl border border-white/10 bg-white/5 p-4 transition hover:border-white/25 hover:bg-white/8"
+              >
+                <span className="flex items-center gap-1 text-[13.5px] font-semibold text-paper">
+                  {tool.name}
+                  <span aria-hidden="true">↗</span>
+                  <span className="sr-only">{text.otherToolsSr}</span>
+                </span>
+                <span className="mt-1.5 block text-[12.5px] leading-relaxed text-muted">
+                  {tool.description}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <div className="shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
@@ -171,7 +246,7 @@ export default function SiteFooter({ locale = "ko" }: { locale?: Locale }) {
 
       <div className="border-t border-white/6">
         <div className="shell flex flex-col gap-2 py-6 text-[12px] text-muted-soft sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 {SITE.studio}. All rights reserved.</p>
+          <p>{`© 2026 ${SITE.studio}. All rights reserved.`}</p>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{text.operator}</span>
             <span className="hidden sm:inline" aria-hidden="true">
