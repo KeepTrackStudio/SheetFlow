@@ -21,7 +21,7 @@ const NAV: Record<Locale, { href: string; label: string }[]> = {
 
 const TEXT: Record<
   Locale,
-  { home: string; logoAlt: string; navLabel: string; cta: string; ctaShort: string; studio: string; studioTitle: string; switchLabel: string }
+  { home: string; logoAlt: string; navLabel: string; cta: string; ctaShort: string; coffee: string; coffeeShort: string; coffeeSr: string; studio: string; studioTitle: string; switchLabel: string }
 > = {
   ko: {
     home: "홈",
@@ -29,6 +29,9 @@ const TEXT: Record<
     navLabel: "주요 메뉴",
     cta: "무료로 변환하기",
     ctaShort: "변환하기",
+    coffee: "☕ 커피 한 잔 후원하기",
+    coffeeShort: "☕ 후원",
+    coffeeSr: "(새 창)",
     studio: `by ${SITE.studio}`,
     studioTitle: `${SITE.studio} 공식 사이트 (새 창)`,
     switchLabel: "언어 선택",
@@ -39,6 +42,9 @@ const TEXT: Record<
     navLabel: "Main menu",
     cta: "Convert for free",
     ctaShort: "Convert",
+    coffee: "☕ Buy Me a Coffee",
+    coffeeShort: "☕ Coffee",
+    coffeeSr: "(opens in a new tab)",
     studio: `by ${SITE.studio}`,
     studioTitle: `${SITE.studio} website (opens in a new tab)`,
     switchLabel: "Language",
@@ -136,6 +142,17 @@ export default function SiteHeader({ locale = "ko" }: { locale?: Locale }) {
               </Link>
             ) : null}
           </nav>
+
+          <a
+            href="https://buymeacoffee.com/keeptrackstudio"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-300 px-3 py-2 text-[12.5px] font-bold text-amber-950 shadow-[0_6px_20px_rgba(252,211,77,0.3)] transition hover:bg-amber-200 sm:px-4 sm:text-[13px]"
+          >
+            <span className="hidden sm:inline">{text.coffee}</span>
+            <span className="sm:hidden">{text.coffeeShort}</span>
+            <span className="sr-only">{text.coffeeSr}</span>
+          </a>
 
           <LanguageSwitch locale={locale} />
 
