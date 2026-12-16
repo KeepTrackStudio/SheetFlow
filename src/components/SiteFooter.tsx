@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { SITE } from "@/lib/site";
 
+const COFFEE_URL = "https://buymeacoffee.com/keeptrackstudio";
+
 const TEXT = {
   ko: {
     tagline:
@@ -25,6 +27,8 @@ const TEXT = {
     termsLabel: "이용약관",
     legalNote: "",
     operator: `제작·운영 ${SITE.studio}`,
+    coffee: "☕ 커피 한 잔 후원하기",
+    coffeeSr: "(새 창)",
     otherLanguage: "English version",
     otherLanguageHref: "/en",
   },
@@ -47,6 +51,8 @@ const TEXT = {
     termsLabel: "Terms of Use",
     legalNote: "Legal documents are published in the Korean version of this site.",
     operator: `Built and run by ${SITE.studio}`,
+    coffee: "☕ Buy Me a Coffee",
+    coffeeSr: "(opens in a new tab)",
     otherLanguage: "Korean version",
     otherLanguageHref: "/",
   },
@@ -79,6 +85,17 @@ export default function SiteFooter({ locale = "ko" }: { locale?: Locale }) {
             <LockIcon />
             {text.badge}
           </p>
+          <div>
+            <a
+              href={COFFEE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-amber-300/10 px-3.5 py-1.5 text-[12.5px] font-semibold text-amber-200 transition hover:border-amber-300/50 hover:bg-amber-300/15 hover:text-amber-100"
+            >
+              {text.coffee} <span aria-hidden="true">↗</span>
+              <span className="sr-only">{text.coffeeSr}</span>
+            </a>
+          </div>
         </div>
 
         <div>
