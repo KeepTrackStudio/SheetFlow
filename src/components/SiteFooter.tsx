@@ -4,8 +4,6 @@ import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { SITE } from "@/lib/site";
 
-const COFFEE_URL = "https://buymeacoffee.com/keeptrackstudio";
-
 const TEXT = {
   ko: {
     tagline:
@@ -27,9 +25,6 @@ const TEXT = {
     termsLabel: "이용약관",
     legalNote: "",
     operator: `제작·운영 ${SITE.studio}`,
-    coffee: "☕ 커피 한 잔 후원하기",
-    coffeeNote: "무료로 잘 쓰고 계시다면, 개발 유지에 작은 응원이 됩니다.",
-    coffeeSr: "(새 창)",
     otherLanguage: "English version",
     otherLanguageHref: "/en",
     otherToolsTitle: "KeepTrackStudio의 다른 도구",
@@ -76,9 +71,6 @@ const TEXT = {
     termsLabel: "Terms of Use",
     legalNote: "Legal documents are published in the Korean version of this site.",
     operator: `Built and run by ${SITE.studio}`,
-    coffee: "☕ Buy Me a Coffee",
-    coffeeNote: "If SheetFlow saves you time, a coffee helps keep it free.",
-    coffeeSr: "(opens in a new tab)",
     otherLanguage: "Korean version",
     otherLanguageHref: "/",
     otherToolsTitle: "More tools by KeepTrackStudio",
@@ -138,18 +130,6 @@ export default function SiteFooter({ locale = "ko" }: { locale?: Locale }) {
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-amber-300/30 bg-amber-300/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[13.5px] leading-relaxed text-amber-100/90">{text.coffeeNote}</p>
-          <a
-            href={COFFEE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-amber-300 px-5 py-2.5 text-[14px] font-bold text-amber-950 shadow-[0_8px_24px_rgba(252,211,77,0.25)] transition hover:bg-amber-200"
-          >
-            {text.coffee} <span aria-hidden="true">↗</span>
-            <span className="sr-only">{text.coffeeSr}</span>
-          </a>
-        </div>
       </div>
 
       <div className="shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
