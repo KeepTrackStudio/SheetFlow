@@ -4,6 +4,7 @@ import Link from "next/link";
 import AdSlot from "@/components/AdSlot";
 import { CheckIcon, DownloadIcon, FeatureIcon, PlusIcon } from "@/components/Icons";
 import SheetFlowApp from "@/components/SheetFlowApp";
+import { guidePath, GUIDES } from "@/lib/guides";
 import { LANGUAGES, SITE } from "@/lib/site";
 import { SAMPLE_PDF_FILES } from "@/lib/sample";
 
@@ -349,12 +350,38 @@ export default function HomePage() {
           </div>
         </div>
 
+        <div className="mt-6">
+          <h3 className="text-[16px] font-bold text-paper">
+            실무 가이드 {GUIDES.length}편
+          </h3>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {GUIDES.map((guide) => (
+              <li key={guide.slug}>
+                <Link
+                  href={guidePath(guide)}
+                  className="card block h-full p-4 transition hover:border-brand-cyan/35"
+                >
+                  <span className="text-[11px] font-semibold text-brand-cyan-soft">
+                    {guide.topic}
+                  </span>
+                  <span className="mt-1.5 block text-[13.5px] font-bold leading-snug text-paper">
+                    {guide.cardTitle}
+                  </span>
+                  <span className="mt-1.5 block text-[12px] leading-relaxed text-muted-soft">
+                    {guide.takeaway}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href="/guide" className="btn btn-secondary">
-            변환 가이드 2편 읽어보기
+            가이드 전체 보기
           </Link>
           <span className="text-[12px] text-muted-soft">
-            표가 깨지는 이유와 스캔 PDF 구분법을 순서대로 정리했습니다.
+            표가 깨지는 이유부터 엑셀 후처리, 거래명세서·견적서 정리까지 순서대로 정리했습니다.
           </span>
         </div>
       </section>
